@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1118">
+<title>Steam 清单转下载链接</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0d1118;
+    --surface:#151b25;
+    --surface-2:#1b2330;
+    --surface-3:#202b3a;
+    --border:#2b3748;
+    --text:#edf2f8;
+    --muted:#a0adbd;
+    --soft:#77879a;
+    --blue:#69b4ff;
+    --blue-strong:#3f9cf2;
+    --green:#58d6a8;
+    --amber:#f0c477;
+    --red:#ff777d;
+    --shadow:0 18px 50px rgba(0,0,0,.22);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    color:var(--text);
+    background:
+      radial-gradient(ellipse at 12% 0%,rgba(62,131,198,.14),transparent 36%),
+      radial-gradient(ellipse at 92% 14%,rgba(55,174,137,.09),transparent 30%),
+      var(--bg);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:14px;
+    line-height:1.7;
+  }
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{
+    padding:2px 6px;border:1px solid rgba(240,196,119,.16);border-radius:5px;
+    color:var(--amber);background:rgba(240,196,119,.07);
+    font-family:Consolas,Monaco,monospace;font-size:.92em;overflow-wrap:anywhere;
+  }
+  .wrap{width:min(1040px,calc(100% - 36px));margin:0 auto;padding:44px 0 72px}
+  .hero{margin-bottom:28px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;
+    color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--blue)}
+  h1{margin:0;font-size:clamp(27px,4vw,36px);line-height:1.25;font-weight:720;letter-spacing:-.035em}
+  .hero-sub{max-width:760px;margin:12px 0 0;color:var(--muted);font-size:14px}
+  .section{margin-top:22px}
+  .section-heading{display:flex;align-items:center;gap:12px;margin:0 0 13px}
+  .section-no{
+    display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;
+    color:var(--blue);background:rgba(105,180,255,.12);border:1px solid rgba(105,180,255,.2);
+    font-size:12px;font-weight:750
+  }
+  .section-heading h2{margin:0;font-size:17px;font-weight:680}
+  .section-heading p{margin:2px 0 0;color:var(--soft);font-size:12px}
+  .card{
+    padding:22px;border:1px solid var(--border);border-radius:16px;
+    background:linear-gradient(145deg,rgba(25,33,46,.97),rgba(19,25,35,.98));
+    box-shadow:var(--shadow)
+  }
+  .github-card{position:relative;overflow:hidden}
+  .github-card::after{
+    content:"";position:absolute;right:-48px;top:-70px;width:210px;height:210px;border-radius:50%;
+    border:1px solid rgba(105,180,255,.08);box-shadow:0 0 0 24px rgba(105,180,255,.025),0 0 0 48px rgba(105,180,255,.018);
+    pointer-events:none
+  }
+  .github-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px;position:relative;z-index:1}
+  .github-top strong{font-size:15px}
+  .github-top span{color:var(--muted);font-size:12px}
+  .github-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;z-index:1}
+  .mini-step{padding:15px;border:1px solid var(--border);border-radius:11px;background:rgba(12,18,27,.43)}
+  .mini-step .num{display:inline-grid;place-items:center;width:24px;height:24px;margin-bottom:9px;border-radius:7px;background:rgba(105,180,255,.13);color:var(--blue);font-size:11px;font-weight:750}
+  .mini-step h3{margin:0 0 5px;font-size:13px;font-weight:680}
+  .mini-step p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+  .github-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+  .primary-link,.btn{
+    display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:36px;padding:8px 14px;
+    border:1px solid transparent;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:.16s ease
+  }
+  .primary-link{color:#081725;background:var(--blue)}
+  .primary-link:hover{background:#8ac7ff;text-decoration:none;transform:translateY(-1px)}
+  .subtle{color:var(--muted);font-size:11px}
+  .callout{
+    margin-top:15px;padding:11px 13px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
+    color:var(--muted);background:rgba(240,196,119,.06);font-size:12px
+  }
+  .callout strong{color:var(--text)}
+  .input-card{padding:20px}
+  .drop{
+    padding:27px 18px;text-align:center;border:1.5px dashed #40516a;border-radius:12px;
+    color:var(--muted);background:rgba(11,17,26,.48);cursor:pointer;transition:.16s ease
+  }
+  .drop:hover,.drop.over{border-color:var(--blue);background:rgba(67,142,207,.09);color:var(--blue)}
+  .drop strong{display:block;margin-bottom:3px;color:var(--text);font-size:14px;font-weight:650}
+  .drop small{font-size:11px;color:var(--soft)}
+  textarea{
+    display:block;width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:9px;
+    outline:none;resize:vertical;color:var(--text);background:#101721;
+    font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.6
+  }
+  textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(105,180,255,.09)}
+  #raw{min-height:118px;margin-top:13px}
+  .controls{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:14px}
+  .controls label{color:var(--muted);font-size:12px}
+  select{
+    max-width:100%;padding:8px 30px 8px 10px;border:1px solid var(--border);border-radius:8px;
+    color:var(--text);background:var(--surface-2);font-size:12px;outline:none
+  }
+  select:focus{border-color:var(--blue)}
+  .btn{color:#071624;background:var(--blue)}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn.green{color:#062017;background:var(--green)}
+  .btn.ghost{color:var(--blue);background:transparent;border-color:rgba(105,180,255,.48)}
+  .btn.ghost:hover{background:rgba(105,180,255,.08)}
+  .btn.green-ghost{color:var(--green);background:transparent;border-color:rgba(88,214,168,.45)}
+  .btn.green-ghost:hover{background:rgba(88,214,168,.08)}
+  .err,.ok{display:none;margin-top:12px;font-size:12px}
+  .err{color:var(--red)}.ok{color:var(--green)}
+  #resultCard{display:none;margin-top:22px}
+  .result-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+  .stat{min-width:130px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:rgba(9,15,23,.42)}
+  .stat .k{color:var(--soft);font-size:11px}.stat .v{margin-top:2px;font-size:18px;font-weight:720;font-variant-numeric:tabular-nums}
+  .download-panel{padding:19px;border:1px solid #35465b;border-radius:14px;background:linear-gradient(145deg,rgba(27,39,54,.9),rgba(19,28,40,.94))}
+  .download-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
+  .download-title h2{margin:0;font-size:17px;font-weight:700}
+  .download-title p{margin:3px 0 0;color:var(--muted);font-size:11px}
+  .download-block{padding:16px 0;border-top:1px solid var(--border)}
+  .download-block:first-of-type{padding-top:0;border-top:0}
+  .download-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:10px}
+  .download-head h3{margin:0;font-size:14px;font-weight:700}
+  .download-head p{margin:3px 0 0;color:var(--muted);font-size:11px}
+  .download-head .actions{display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0}
+  .download-block.a h3{color:var(--blue)}.download-block.b h3{color:var(--green)}
+  .links{height:148px}
+  .download-foot{margin-top:13px;color:var(--soft);font-size:11px}
+  .guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  .guide-card{padding:20px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(145deg,rgba(23,31,43,.98),rgba(18,24,34,.98));box-shadow:var(--shadow)}
+  .guide-card.solution-a{border-top:2px solid rgba(105,180,255,.75)}
+  .guide-card.solution-b{border-top:2px solid rgba(88,214,168,.75)}
+  .guide-label{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--soft);font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+  .guide-label .dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+  .solution-b .guide-label .dot{background:var(--green)}
+  .guide-card h2{margin:0;font-size:17px;font-weight:720}
+  .guide-desc{margin:7px 0 15px;color:var(--muted);font-size:12px}
+  .steps{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:step}
+  .steps li{position:relative;min-height:29px;padding-left:37px;color:var(--muted);font-size:12px;counter-increment:step}
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:25px;height:25px;
+    border:1px solid rgba(105,180,255,.25);border-radius:8px;color:var(--blue);background:rgba(105,180,255,.08);font-size:11px;font-weight:750
+  }
+  .solution-b .steps li::before{border-color:rgba(88,214,168,.25);color:var(--green);background:rgba(88,214,168,.08)}
+  .steps strong{color:var(--text);font-weight:650}
+  .steps p{margin:3px 0 0}
+  .guide-note{margin-top:15px;padding:10px 11px;border-radius:8px;color:var(--muted);background:rgba(105,180,255,.07);font-size:11px}
+  .solution-b .guide-note{background:rgba(88,214,168,.07)}
+  .guide-note strong{color:var(--text)}
+  .warning{border-left:3px solid var(--red);background:rgba(255,119,125,.055)}
+  .fineprint{margin:16px 2px 0;color:var(--soft);font-size:11px}
+  .fineprint strong{color:var(--muted)}
+  @media(max-width:760px){
+    .wrap{width:min(100% - 24px,620px);padding:30px 0 48px}
+    .github-steps{grid-template-columns:1fr}
+    .guide-grid{grid-template-columns:1fr}
+    .card{padding:17px}
+    .download-panel{padding:15px}
+  }
+  @media(max-width:520px){
+    .download-head,.download-title{flex-direction:column}
+    .download-head .actions{width:100%}
+    .download-head .btn{flex:1}
+    .controls select{width:100%}
+    .stat{flex:1;min-width:calc(50% - 8px)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Steam Client Manifest Tool</div>
+    <h1>Steam 清单转下载链接</h1>
+    <p class="hero-sub">读取 Steam 客户端清单，自动生成两种下载链接。先获取指定版本的清单，再根据自己的降级方式选择方案；两种方案的文件格式和操作流程不同，请不要混用。</p>
+  </header>
+
+  <section class="section">
+    <div class="section-heading">
+      <span class="section-no">01</span>
+      <div><h2>从 GitHub 获取清单文件</h2><p>先找到目标版本对应的历史清单，再下载原始文件</p></div>
+    </div>
+    <div class="card github-card">
+      <div class="github-top">
+        <strong>GitHub · SteamTracking / ClientManifest</strong>
+        <span>文件名：<code>steam_client_win64</code></span>
+      </div>
+      <div class="github-steps">
+        <div class="mini-step">
+          <span class="num">1</span>
+          <h3>打开文件历史记录</h3>
+          <p>点击下方按钮进入 <code>steam_client_win64</code> 的提交历史页面。列表会显示不同时间的更新记录。</p>
+        </div>
+        <div class="mini-step">
+          <span class="num">2</span>
+          <h3>选择需要的历史版本</h3>
+          <p>根据日期、提交说明或提交记录，找到你想下载的 Steam 客户端版本。点击对应的提交说明或提交记录，进入该次提交页面，再点击 <strong>Browse files</strong>。</p>
+        </div>
+        <div class="mini-step">
+          <span class="num">3</span>
+          <h3>下载 Raw 原始文件</h3>
+          <p>在该提交的文件目录中打开 <code>ClientManifest/steam_client_win64</code>，点击 <strong>Download raw file</strong> 下载。保存时保留文件名 <code>steam_client_win64</code>，不要添加扩展名。</p>
+        </div>
+      </div>
+      <div class="github-actions">
+        <a class="primary-link" href="https://github.com/SteamTracking/SteamTracking/commits/master/ClientManifest/steam_client_win64" target="_blank" rel="noopener">打开 GitHub 清单历史 <span aria-hidden="true">↗</span></a>
+        <span class="subtle">下载的是所选提交时点的清单，不是整个仓库 ZIP。</span>
+      </div>
+      <div class="callout"><strong>注意文件名：</strong>方案 2 需要把这个清单文件和 package 文件放在同一个文件夹中。请确认文件名为 <code>steam_client_win64</code> 且没有 <code>.txt</code> 等扩展名；Windows 若隐藏了扩展名，可在资源管理器中开启“文件扩展名”查看。</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <span class="section-no">02</span>
+      <div><h2>导入清单并生成链接</h2><p>支持拖放文件、点击选择文件，或直接粘贴 VDF 文本</p></div>
+    </div>
+    <div class="card input-card">
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="选择或拖入清单文件">
+        <strong>将 steam_client_win64 清单拖到这里</strong>
+        <small>也可以点击此区域选择文件</small>
+      </div>
+      <textarea id="raw" spellcheck="false" placeholder="或者在这里粘贴清单文本（VDF 格式，包含 file / size / sha2 / zipvz 等字段）…"></textarea>
+      <div class="controls">
+        <label for="cdn">CDN 节点</label>
+        <select id="cdn">
+          <option value="https://cdn.steamstatic.com/client/">cdn.steamstatic.com（默认）</option>
+          <option value="https://media.steampowered.com/client/">media.steampowered.com</option>
+          <option value="https://steamcdn-a.akamaihd.net/client/">steamcdn-a.akamaihd.net</option>
+          <option value="https://cdn.cloudflare.steamstatic.com/client/">cdn.cloudflare.steamstatic.com</option>
+        </select>
+        <button class="btn ghost" id="clearBtn" type="button">清空内容</button>
+      </div>
+      <div class="err" id="err" role="alert"></div>
+      <div class="ok" id="ok" role="status"></div>
+      <input type="file" id="fileInput" hidden accept=".txt,.manifest,*">
+    </div>
+  </section>
+
+  <section id="resultCard" class="section">
+    <div class="section-heading">
+      <span class="section-no">03</span>
+      <div><h2>下载链接</h2><p>两个方案的链接统一放在下方下载区，按用途分别复制或导出</p></div>
+    </div>
+    <div class="result-summary" id="summary"></div>
+    <div class="download-panel">
+      <div class="download-title">
+        <div><h2>下载区</h2><p>请先确定使用方案，再下载对应区域中的全部文件。</p></div>
+      </div>
+      <div class="download-block a">
+        <div class="download-head">
+          <div>
+            <h3>方案 1 · 原始 ZIP 链接</h3>
+            <p><span id="countA">0</span> 个原始 ZIP 包 · 用于 7-Zip 手动解压覆盖</p>
+          </div>
+          <div class="actions">
+            <button class="btn" id="copyA" type="button">复制全部链接</button>
+            <button class="btn ghost" id="dlA" type="button">导出 TXT</button>
+          </div>
+        </div>
+        <textarea class="links" id="linksA" readonly aria-label="方案1原始ZIP下载链接"></textarea>
+      </div>
+      <div class="download-block b">
+        <div class="download-head">
+          <div>
+            <h3>方案 2 · package 下载链接</h3>
+            <p id="countB">本地 CDN 降级使用 · 优先生成 zipvz 格式链接</p>
+          </div>
+          <div class="actions">
+            <button class="btn green" id="copyB" type="button">复制全部链接</button>
+            <button class="btn green-ghost" id="dlB" type="button">导出 TXT</button>
+          </div>
+        </div>
+        <textarea class="links" id="linksB" readonly aria-label="方案2 package下载链接"></textarea>
+      </div>
+      <div class="download-foot">提示：链接文件名中的哈希串是 CDN 资源 ID，不是内容 SHA256；清单中的校验字段才用于内容校验。</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <span class="section-no">04</span>
+      <div><h2>下载完成后，按对应方案操作</h2><p>方案 1 和方案 2 是两条不同的流程，请只执行自己选择的那一组步骤</p></div>
+    </div>
+    <div class="guide-grid">
+      <article class="guide-card solution-a">
+        <div class="guide-label"><span class="dot"></span> Solution 01</div>
+        <h2>方案 1：7-Zip 手动解压覆盖</h2>
+        <p class="guide-desc">使用下载区中的“原始 ZIP 链接”。适合直接整理出一套对应版本的 Steam 客户端文件，不使用本地 CDN。</p>
+        <ol class="steps">
+          <li><strong>导出并下载全部原始 ZIP 包。</strong><p>在下载区的“方案 1”中点击“复制全部链接”或“导出 TXT”，再用你常用的下载工具下载列表中的所有文件。请将文件保存到同一个临时文件夹，并保留原始文件名。</p></li>
+          <li><strong>完全退出 Steam，并备份客户端目录。</strong><p>从 Steam 菜单退出程序，确认系统托盘中的 Steam 也已关闭。建议先完整备份 Steam 安装目录，避免误删文件后无法恢复。</p></li>
+          <li><strong>清理 Steam 根目录中的旧客户端文件。</strong><p>打开 Steam 安装目录，保留 <code>steamapps</code>、<code>config</code>、<code>userdata</code>、<code>appcache</code> 这四个文件夹；按原方案整理时，删除其余旧客户端文件和文件夹。操作前务必确认当前路径是 Steam 根目录，而不是其他文件夹。</p></li>
+          <li><strong>用 7-Zip 将所有 ZIP 包解压到 Steam 根目录。</strong><p>在临时下载文件夹中全选下载好的压缩包，右键选择 7-Zip 的“提取文件…”，将目标路径设为 Steam 安装目录。确认解压后的文件直接进入 Steam 根目录，不要多套一层临时文件夹。</p></li>
+          <li><strong>写入 steam.cfg 防止自动更新。</strong><p>在 Steam 根目录新建 <code>steam.cfg</code>，内容两行：<code>BootStrapperInhibitAll=Enable</code> 和 <code>BootStrapperForceSelfUpdate=Disable</code>。不写的话下次启动会联网升回最新版，降级就白做了。</p></li>
+          <li><strong>启动 Steam 并检查客户端文件。</strong><p>运行 Steam 根目录中的 <code>steam.exe</code>。注意：此方式清理了 package 目录，"关于"对话框的版本号会显示为<strong>本地</strong>，不能用来判断版本；真实版本要看 <code>steam.exe</code> 的文件日期（例如 1792618285 对应 10 月 22 日构建）。</p></li>
+        </ol>
+        <div class="guide-note warning"><strong>重要：</strong>方案 1 只使用上方原始 ZIP 链接。不要把这组链接交给“本地 CDN 降级.bat”，也不要和方案 2 的 package 文件混在一起。</div>
+      </article>
+
+      <article class="guide-card solution-b">
+        <div class="guide-label"><span class="dot"></span> Solution 02</div>
+        <h2>方案 2：本地 CDN 降级</h2>
+        <p class="guide-desc">使用下载区中的“package 下载链接”。此流程需要配套的 <code>本地CDN降级.bat</code>，并且必须同时准备清单文件。</p>
+        <ol class="steps">
+          <li><strong>下载全部 package 文件。</strong><p>在下载区的“方案 2”中复制链接或导出 TXT，再使用下载工具下载列表中的全部文件。请确保下载完整，文件名不要自行修改。</p></li>
+          <li><strong>准备原始清单文件。</strong><p>使用本页开头从 GitHub 下载的 <code>steam_client_win64</code> 文件。确认它没有扩展名，也没有被浏览器保存成 <code>steam_client_win64.txt</code>。</p></li>
+          <li><strong>把 package 文件和清单放进同一个文件夹。</strong><p>新建一个单独文件夹，将方案 2 下载的所有 package 文件，以及 <code>steam_client_win64</code> 清单一起放进去。不要把方案 1 的原始 ZIP 包放进来。</p></li>
+          <li><strong>将这个文件夹拖到批处理文件上。</strong><p>找到配套的 <code>本地CDN降级.bat</code>，把刚才装好文件的整个文件夹拖放到 BAT 文件图标上，再按脚本提示操作。</p></li>
+          <li><strong>等待脚本检查并完成降级。</strong><p>脚本会读取清单、核对所需文件是否齐全，随后启动本地服务并执行降级流程。若提示缺少文件，请根据提示检查下载是否完整、文件名是否被修改，以及清单是否与 package 文件属于同一个版本。</p></li>
+        </ol>
+        <div class="guide-note"><strong>关键点：</strong>方案 2 必须是“package 文件 + 同版本的 <code>steam_client_win64</code> 清单 + 本地CDN降级.bat”。缺少清单或混用其他版本的清单，都可能导致脚本无法正确核对文件。若你已经配置了另一套本地 CDN 更新流程，也可以将 package 文件放入 Steam 安装目录的 <code>package</code> 文件夹，再按该流程触发更新；本页以上步骤以 BAT 拖拽方式为主。</div>
+      </article>
+    </div>
+    <p class="fineprint"><strong>补充说明：</strong>方案 2 的 package 链接会优先使用清单中的 <code>zipvz</code> 字段；如果某个条目没有对应的 vz 文件，生成结果会回退到该条目的原始 ZIP 链接。页面会在下载区显示两类文件的数量。</p>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const CDN = () => $('cdn').value;
+let parsed = null;
+
+function parseManifest(text){
+  const vm = text.match(/"version"\s+"(\d+)"/);
+  const version = vm ? vm[1] : '未知';
+  const fileRe = /"file"\s+"([^"]+)"/g;
+  const matches = [];
+  let m;
+  while((m = fileRe.exec(text)) !== null) matches.push({index:m.index, name:m[1]});
+  if(!matches.length) return null;
+
+  // 以相邻 file 字段的位置作为条目边界，避免跨条目读取其他文件的字段。
+  const entries = matches.map((cur,i)=>{
+    const end = i+1 < matches.length ? matches[i+1].index : text.length;
+    const seg = text.slice(cur.index, end);
+    const grab = re => { const g = seg.match(re); return g ? g[1] : ''; };
+    return {
+      file: cur.name,
+      size: grab(/"size"\s+"(\d+)"/),
+      sha2: grab(/"sha2"\s+"([^"]+)"/),
+      vz: grab(/"zipvz"\s+"([^"]+)"/),
+      shavz: grab(/"sha2vz"\s+"([^"]+)"/)
+    };
+  });
+  return {version, entries};
+}
+
+function render(){
+  const text = $('raw').value;
+  $('err').style.display='none';
+  $('ok').style.display='none';
+  if(!text.trim()){
+    $('resultCard').style.display='none';
+    parsed = null;
+    return;
+  }
+  parsed = parseManifest(text);
+  if(!parsed){
+    $('resultCard').style.display='none';
+    $('err').textContent='解析失败：没有找到 "file" 字段。请确认导入的是 Steam 清单（VDF 格式）。';
+    $('err').style.display='block';
+    return;
+  }
+
+  const {version, entries} = parsed;
+  const linkA = entries.map(e => CDN()+e.file);
+  const linkB = entries.map(e => CDN()+(e.vz || e.file));
+  const nVz = entries.filter(e=>e.vz).length;
+
+  $('countA').textContent = entries.length;
+  $('countB').innerHTML = `${nVz} 个 <code>zipvz</code> 文件 + ${entries.length-nVz} 个回退到原始 ZIP 的文件`;
+  $('summary').innerHTML = `
+    <div class="stat"><div class="k">清单版本</div><div class="v">${version}</div></div>
+    <div class="stat"><div class="k">条目总数</div><div class="v">${entries.length}</div></div>
+    <div class="stat"><div class="k">zipvz 文件</div><div class="v">${nVz}</div></div>
+    <div class="stat"><div class="k">原始 ZIP 回退</div><div class="v">${entries.length-nVz}</div></div>`;
+  $('linksA').value = linkA.join('\n');
+  $('linksB').value = linkB.join('\n');
+  $('resultCard').style.display='block';
+  $('ok').textContent=`解析完成：版本 ${version}，共 ${entries.length} 个条目；其中 ${nVz} 个有 zipvz 文件。`;
+  $('ok').style.display='block';
+}
+
+function copyText(textarea, btn){
+  const original = btn.textContent;
+  const done = ()=>{
+    btn.textContent='已复制 ✓';
+    setTimeout(()=>{btn.textContent=original;},1500);
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(textarea.value).then(done).catch(()=>fallback());
+  }else fallback();
+  function fallback(){
+    textarea.focus();
+    textarea.select();
+    try{document.execCommand('copy');done();}
+    catch(e){alert('复制失败，请手动全选复制');}
+  }
+}
+
+function download(name, content){
+  const blob = new Blob([content],{type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$('raw').addEventListener('input', render);
+$('cdn').addEventListener('change', render);
+$('clearBtn').onclick = ()=>{
+  $('raw').value='';
+  $('fileInput').value='';
+  render();
+};
+
+const drop = $('drop');
+drop.onclick = ()=> $('fileInput').click();
+drop.onkeydown = e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileInput').click();}};
+drop.ondragover = e=>{e.preventDefault();drop.classList.add('over');};
+drop.ondragleave = ()=>drop.classList.remove('over');
+drop.ondrop = e=>{
+  e.preventDefault();
+  drop.classList.remove('over');
+  const f=e.dataTransfer.files[0];
+  if(f) readFile(f);
+};
+$('fileInput').onchange = e=>{const f=e.target.files[0];if(f)readFile(f);};
+
+function readFile(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{$('raw').value=reader.result;render();};
+  reader.onerror = ()=>{
+    $('err').textContent='读取文件失败，请重新选择文件，或直接粘贴清单内容。';
+    $('err').style.display='block';
+  };
+  reader.readAsText(file,'utf-8');
+}
+
+$('copyA').onclick = ()=>copyText($('linksA'),$('copyA'));
+$('copyB').onclick = ()=>copyText($('linksB'),$('copyB'));
+$('dlA').onclick = ()=>download(`steam_${parsed?parsed.version:'manifest'}_原始ZIP链接.txt`,$('linksA').value);
+$('dlB').onclick = ()=>download(`steam_${parsed?parsed.version:'manifest'}_package链接.txt`,$('linksB').value);
+</script>
+</body>
+</html>

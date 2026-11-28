@@ -1,0 +1,26 @@
+# 运行日志 / 调试文件
+*.log
+_server_debug.log
+cdn_core_log.txt
+cdn_downgrade_log.txt
+
+# 下载的 Steam 包（体积大，不入库）
+local_cdn/
+steam_temp_package/
+steam1022/
+*.zip
+*.zip.vz.*
+*.part*
+
+# 临时文件
+_*.tmp
+_dl_tmp.txt
+package_before_*.txt
+
+# 系统文件
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 工作记忆（非项目内容）
+.workbuddy-ai/
