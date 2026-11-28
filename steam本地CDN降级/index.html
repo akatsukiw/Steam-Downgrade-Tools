@@ -165,6 +165,15 @@
   .warning{border-left:3px solid var(--red);background:rgba(255,119,125,.055)}
   .fineprint{margin:16px 2px 0;color:var(--soft);font-size:11px}
   .fineprint strong{color:var(--muted)}
+  .download-tool{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    margin-top:18px;padding:16px 19px;border:1px solid rgba(88,214,168,.32);border-radius:14px;
+    background:linear-gradient(120deg,rgba(88,214,168,.10),rgba(88,214,168,.03));box-shadow:var(--shadow)
+  }
+  .download-tool .dt-text strong{display:block;font-size:14px;font-weight:700}
+  .download-tool .dt-text span{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+  .download-tool .primary-link{background:var(--green);color:#062017;white-space:nowrap}
+  .download-tool .primary-link:hover{background:#7be6bd}
   @media(max-width:760px){
     .wrap{width:min(100% - 24px,620px);padding:30px 0 48px}
     .github-steps{grid-template-columns:1fr}
@@ -188,6 +197,14 @@
     <h1>Steam 清单转下载链接</h1>
     <p class="hero-sub">读取 Steam 客户端清单，自动生成两种下载链接。先获取指定版本的清单，再根据自己的降级方式选择方案；两种方案的文件格式和操作流程不同，请不要混用。</p>
   </header>
+
+  <div class="download-tool">
+    <div class="dt-text">
+      <strong>下载本地 CDN 降级工具包</strong>
+      <span>含 index.html + 本地CDN降级.bat + 两个 PowerShell 脚本，解压后拖入文件夹即可降级。无需 Python。</span>
+    </div>
+    <a class="primary-link" href="https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v1.0/Steam.CDN._v1.zip">下载 ZIP <span aria-hidden="true">↓</span></a>
+  </div>
 
   <section class="section">
     <div class="section-heading">
