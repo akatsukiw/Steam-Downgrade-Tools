@@ -22,4 +22,10 @@
 
 环境：Windows 10/11 + PowerShell 5.1（系统自带）。
 
+## 在线打开
+
+网页工具可直接在线使用（拖入清单、生成链接）：<https://akatsukiw.github.io/Steam-Downgrade-Tools/>
+
+注：网页只负责生成链接，实际降级仍需下载脚本文件到本地运行。
+
 详细原理和操作步骤都在 `index.html` 页面里。
