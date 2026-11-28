@@ -17,6 +17,13 @@ _*.tmp
 _dl_tmp.txt
 package_before_*.txt
 
+# 构建产物
+dist/
+build/
+__pycache__/
+*.spec
+*.pyc
+
 # 系统文件
 Thumbs.db
 desktop.ini
