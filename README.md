@@ -14,7 +14,7 @@
 4. 填 Steam 目录（或自动检测），点「一键降级」
 5. 工具自动校验 → 起本地服务 → 执行降级 → 写 cfg
 
-exe 版无需安装 Python（8MB，双击即用）；.py 版需要 Python 3。都只用标准库，零第三方依赖。
+exe 版无需安装 Python（8MB，双击即用）：[下载 Steam一键降级.exe](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v1.0/Steam.exe)。.py 版需要 Python 3。都只用标准库，零第三方依赖。
 
 ### 方式 B：分离式工具
 
