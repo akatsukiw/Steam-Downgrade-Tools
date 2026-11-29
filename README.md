@@ -1,10 +1,18 @@
-# Steam 一键降级工具
+# Steam 客户端降级工具
 
 把 Steam 客户端降级到历史版本。**无需 Python、无需外网归档**，从 GitHub 拉清单 → CDN 下载 → SHA256 校验 → 本地服务 → 让 Steam 自己完成降级。
 
-## 推荐：一键降级工具（v2）
+两个工具都在 [v2.0 Release](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/tag/v2.0) 里，按需要选一个：
 
-[⬇️ 下载 SteamDowngradeTool.zip](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/latest)
+| | 一键工具（推荐） | 手动分离式工具 |
+|---|---|---|
+| 下载 | [SteamDowngradeTool_v2.0.zip](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamDowngradeTool_v2.0.zip) | [SteamManualDowngradeTool_v2.0.zip](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamManualDowngradeTool_v2.0.zip) |
+| 适合 | 想全自动完成 | 想自己控制每一步 |
+| 依赖 | 无（已编译） | Windows 10/11 + PowerShell 5.1 |
+
+## 一键工具（推荐）
+
+[Download SteamDowngradeTool_v2.0.zip](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamDowngradeTool_v2.0.zip)
 
 解压后双击 `SteamDowngradeTool.exe`，自动打开浏览器界面，按页面操作即可：
 
@@ -17,11 +25,11 @@
 
 源码：`SteamDowngradeTool.py`（仅标准库，可用 Python 3.12/3.13 直接运行）。
 
-## 手动分离式工具（v1，适合喜欢自己控制每一步的用户）
+## 手动分离式工具
 
-[⬇️ 下载 Steam.CDN._v1.zip](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v1.0/Steam.CDN._v1.zip)
+[Download SteamManualDowngradeTool_v2.0.zip](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamManualDowngradeTool_v2.0.zip)
 
-`steam本地CDN降级/` 目录下四个文件，把「生成链接 / 下载 / 降级」拆开手动操作：
+解压后得到四个文件，把「生成链接 / 下载 / 降级」拆开手动操作：
 
 | 文件 | 用途 |
 |---|---|
