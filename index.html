@@ -165,19 +165,29 @@
   .warning{border-left:3px solid var(--red);background:rgba(255,119,125,.055)}
   .fineprint{margin:16px 2px 0;color:var(--soft);font-size:11px}
   .fineprint strong{color:var(--muted)}
-  .download-tool{
-    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
-    margin-top:18px;padding:16px 19px;border:1px solid rgba(88,214,168,.32);border-radius:14px;
-    background:linear-gradient(120deg,rgba(88,214,168,.10),rgba(88,214,168,.03));box-shadow:var(--shadow)
+  .download-tools{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px
   }
-  .download-tool .dt-text strong{display:block;font-size:14px;font-weight:700}
-  .download-tool .dt-text span{display:block;margin-top:3px;color:var(--muted);font-size:12px}
-  .download-tool .primary-link{background:var(--green);color:#062017;white-space:nowrap}
-  .download-tool .primary-link:hover{background:#7be6bd}
+  .download-card{
+    padding:16px 18px;border:1px solid var(--border);border-radius:14px;
+    background:linear-gradient(145deg,rgba(25,33,46,.97),rgba(19,25,35,.98));box-shadow:var(--shadow)
+  }
+  .download-card.manual{border-color:rgba(88,214,168,.38)}
+  .download-card .dc-tag{
+    display:inline-block;margin-bottom:7px;color:var(--soft);font-size:10px;font-weight:750;
+    letter-spacing:.1em;text-transform:uppercase
+  }
+  .download-card .dc-title{display:block;font-size:15px;font-weight:720;color:var(--text)}
+  .download-card .dc-desc{display:block;margin-top:5px;color:var(--muted);font-size:12px;line-height:1.6}
+  .download-card .primary-link{margin-top:13px;width:100%}
+  .download-card .primary-link:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .download-card.manual .primary-link{background:var(--green);color:#062017}
+  .download-card.manual .primary-link:hover{background:#7be6bd}
   @media(max-width:760px){
     .wrap{width:min(100% - 24px,620px);padding:30px 0 48px}
     .github-steps{grid-template-columns:1fr}
     .guide-grid{grid-template-columns:1fr}
+    .download-tools{grid-template-columns:1fr}
     .card{padding:17px}
     .download-panel{padding:15px}
   }
@@ -195,17 +205,21 @@
   <header class="hero">
     <div class="eyebrow">Steam Client Manifest Tool</div>
     <h1>Steam 清单转下载链接</h1>
-    <p class="hero-sub">读取 Steam 客户端清单，自动生成两种下载链接。先获取指定版本的清单，再根据自己的降级方式选择方案；两种方案的文件格式和操作流程不同，请不要混用。</p>
+    <p class="hero-sub">本页读取 Steam 客户端清单，自动生成两种下载链接，对应下方「方案 1 / 方案 2」。想全自动完成请用左侧的一键工具；想跟着本页流程手动降级，请下载右侧配套的分离式工具。两种方案的文件格式和操作流程不同，请不要混用。</p>
   </header>
 
-  <div class="download-tool">
-    <div class="dt-text">
-      <strong>新手推荐：下载一键工具 exe</strong>
-      <span>双击即用，浏览器界面，自动拉版本列表、多线程下载、校验、降级一条龙。不用装 Python。</span>
+  <div class="download-tools">
+    <div class="download-card">
+      <span class="dc-tag">全自动 · 推荐新手</span>
+      <strong class="dc-title">SteamDowngradeTool</strong>
+      <span class="dc-desc">一键工具：浏览器界面，自动拉版本列表、多线程下载、校验、降级一条龙。不用装 Python，解压双击即用。</span>
+      <a class="primary-link" href="https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamDowngradeTool_v2.0.zip">下载一键工具 v2.0 <span aria-hidden="true">↓</span></a>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <a class="primary-link" href="https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamDowngradeTool_v2.0.zip" style="background:var(--gn);color:#062017">下载一键工具 v2.0 <span aria-hidden="true">↓</span></a>
-      <a class="primary-link" href="https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamManualDowngradeTool_v2.0.zip" style="background:transparent;color:var(--gn);border:1px solid rgba(88,214,168,.5)">下载手动分离式工具 v2.0 <span aria-hidden="true">↓</span></a>
+    <div class="download-card manual">
+      <span class="dc-tag">本页面配套 · 手动分离式</span>
+      <strong class="dc-title">SteamManualDowngradeTool</strong>
+      <span class="dc-desc">本页方案 2 所需的配套工具：清单转链接、下载、本地 CDN 降级拆分操作。用于下方「方案 2」流程。</span>
+      <a class="primary-link" href="https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamManualDowngradeTool_v2.0.zip">下载手动分离式工具 v2.0 <span aria-hidden="true">↓</span></a>
     </div>
   </div>
 
@@ -335,15 +349,17 @@
       <article class="guide-card solution-b">
         <div class="guide-label"><span class="dot"></span> Solution 02</div>
         <h2>方案 2：本地 CDN 降级</h2>
-        <p class="guide-desc">使用下载区中的“package 下载链接”。此流程需要配套的 <code>本地CDN降级.bat</code>，并且必须同时准备清单文件。</p>
+        <p class="guide-desc">使用下载区中的“package 下载链接”。此流程<strong>必须使用页面顶部配套的「手动分离式工具」（SteamManualDowngradeTool）</strong>中的 <code>本地CDN降级.bat</code>，并且必须同时准备清单文件。还没有的话请先下载：</p>
+        <p class="guide-desc"><a class="primary-link" href="https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v2.0/SteamManualDowngradeTool_v2.0.zip">下载手动分离式工具 v2.0 <span aria-hidden="true">↓</span></a></p>
         <ol class="steps">
+          <li><strong>下载配套的手动分离式工具。</strong><p>即页面顶部的 <code>SteamManualDowngradeTool</code>，解压后得到 <code>index.html</code>、<code>本地CDN降级.bat</code>、<code>local_cdn_core.ps1</code>、<code>_local_cdn_server.ps1</code> 四个文件。本页的在线工具只负责生成链接，降级要靠这组文件完成。</p></li>
           <li><strong>下载全部 package 文件。</strong><p>在下载区的“方案 2”中复制链接或导出 TXT，再使用下载工具下载列表中的全部文件。请确保下载完整，文件名不要自行修改。</p></li>
           <li><strong>准备原始清单文件。</strong><p>使用本页开头从 GitHub 下载的 <code>steam_client_win64</code> 文件。确认它没有扩展名，也没有被浏览器保存成 <code>steam_client_win64.txt</code>。</p></li>
           <li><strong>把 package 文件和清单放进同一个文件夹。</strong><p>新建一个单独文件夹，将方案 2 下载的所有 package 文件，以及 <code>steam_client_win64</code> 清单一起放进去。不要把方案 1 的原始 ZIP 包放进来。</p></li>
-          <li><strong>将这个文件夹拖到批处理文件上。</strong><p>找到配套的 <code>本地CDN降级.bat</code>，把刚才装好文件的整个文件夹拖放到 BAT 文件图标上，再按脚本提示操作。</p></li>
+          <li><strong>将这个文件夹拖到批处理文件上。</strong><p>找到手动分离式工具包里的 <code>本地CDN降级.bat</code>，把刚才装好文件的整个文件夹拖放到 BAT 文件图标上，再按脚本提示操作。</p></li>
           <li><strong>等待脚本检查并完成降级。</strong><p>脚本会读取清单、核对所需文件是否齐全，随后启动本地服务并执行降级流程。若提示缺少文件，请根据提示检查下载是否完整、文件名是否被修改，以及清单是否与 package 文件属于同一个版本。</p></li>
         </ol>
-        <div class="guide-note"><strong>关键点：</strong>方案 2 必须是“package 文件 + 同版本的 <code>steam_client_win64</code> 清单 + 本地CDN降级.bat”。缺少清单或混用其他版本的清单，都可能导致脚本无法正确核对文件。若你已经配置了另一套本地 CDN 更新流程，也可以将 package 文件放入 Steam 安装目录的 <code>package</code> 文件夹，再按该流程触发更新；本页以上步骤以 BAT 拖拽方式为主。</div>
+        <div class="guide-note"><strong>关键点：</strong>方案 2 必须是“package 文件 + 同版本的 <code>steam_client_win64</code> 清单 + 手动分离式工具包里的 <code>本地CDN降级.bat</code>”。缺少清单或混用其他版本的清单，都可能导致脚本无法正确核对文件。一键工具（SteamDowngradeTool）自带下载和降级流程，不需要也不使用这里的 package 链接。</div>
       </article>
     </div>
     <p class="fineprint"><strong>补充说明：</strong>方案 2 的 package 链接会优先使用清单中的 <code>zipvz</code> 字段；如果某个条目没有对应的 vz 文件，生成结果会回退到该条目的原始 ZIP 链接。页面会在下载区显示两类文件的数量。</p>
