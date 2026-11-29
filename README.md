@@ -1,24 +1,27 @@
-# Steam 本地 CDN 降级工具
+# Steam 一键降级工具
 
-无需 Python、无需外网归档。把旧版 Steam 的清单和包文件放到本地，让 Steam 从本机"下载"并完成降级。
+把 Steam 客户端降级到历史版本。**无需 Python、无需外网归档**，从 GitHub 拉清单 → CDN 下载 → SHA256 校验 → 本地服务 → 让 Steam 自己完成降级。
 
-## 两种用法
+## 推荐：一键降级工具（v2）
 
-### 方式 A：一键工具（推荐）
+[⬇️ 下载 SteamDowngradeTool.zip](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/latest)
 
-`Steam一键降级.py`（或 `dist/Steam一键降级.exe`）单文件搞定全流程：
+解压后双击 `SteamDowngradeTool.exe`，自动打开浏览器界面，按页面操作即可：
 
-1. 双击运行，自动打开浏览器界面
-2. 点「从 GitHub 拉取版本列表」，选一个历史版本
-3. 点「开始下载」——多线程下载 20 个包 + SHA256 校验
-4. 填 Steam 目录（或自动检测），点「一键降级」
-5. 工具自动校验 → 起本地服务 → 执行降级 → 写 cfg
+1. 点「从 GitHub 拉取版本列表」，选一个历史版本（或直接拖入清单文件）
+2. 点「开始下载」——多线程下载全部包，自动校验、断点续传
+3. 填 Steam 安装目录（或自动检测），点「一键降级」
+4. 工具自动校验 → 起本地服务 → 执行降级 → 写防更新配置
 
-exe 版无需安装 Python（8MB，双击即用）：[下载 Steam一键降级.exe](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v1.0/Steam.exe)。.py 版需要 Python 3。都只用标准库，零第三方依赖。
+特点：单文件封装（Nuitka 编译，无需装 Python）、浏览器界面、自动校验、只关你选中的那个 Steam 实例。
 
-### 方式 B：分离式工具
+源码：`SteamDowngradeTool.py`（仅标准库，可用 Python 3.12/3.13 直接运行）。
 
-`steam本地CDN降级/` 目录下四个文件：
+## 手动分离式工具（v1，适合喜欢自己控制每一步的用户）
+
+[⬇️ 下载 Steam.CDN._v1.zip](https://github.com/akatsukiw/Steam-Downgrade-Tools/releases/download/v1.0/Steam.CDN._v1.zip)
+
+`steam本地CDN降级/` 目录下四个文件，把「生成链接 / 下载 / 降级」拆开手动操作：
 
 | 文件 | 用途 |
 |---|---|
@@ -27,19 +30,14 @@ exe 版无需安装 Python（8MB，双击即用）：[下载 Steam一键降级.e
 | `local_cdn_core.ps1` | 主逻辑：校验文件、起服务、执行降级 |
 | `_local_cdn_server.ps1` | PowerShell 本地 HTTP 服务 |
 
-## 用法
+流程：打开 `index.html` → 拖入清单 → 导出「方案 2 package 链接」→ 自己下载全部包 → 包和清单放同一文件夹 → 拖到 `本地CDN降级.bat`。环境要求 Windows 10/11 + PowerShell 5.1（系统自带）。
 
-1. 打开 `index.html`，按页面指引下载目标版本的 `steam_client_win64` 清单
-2. 拖入清单，导出「方案 2 package 链接」，下载全部包
-3. 把包和清单放进同一个文件夹，拖到 `本地CDN降级.bat` 上
-4. 脚本自动校验文件、起服务、完成降级并写入防更新配置
+## 在线网页工具
 
-环境：Windows 10/11 + PowerShell 5.1（系统自带）。
+[清单转下载链接（在线版）](https://akatsukiw.github.io/Steam-Downgrade-Tools/) — 拖入清单生成两类下载链接。网页只生成链接，实际下载和降级仍需本地工具。
 
-## 在线打开
+## 降级原理（简述）
 
-网页工具可直接在线使用（拖入清单、生成链接）：<https://akatsukiw.github.io/Steam-Downgrade-Tools/>
+Steam 客户端更新靠一份 manifest 清单 + 内容寻址的 CDN 文件。旧版本的文件永久留在 Valve CDN 上，只要拿到旧清单就能还原整个旧客户端。本工具把旧清单和包放到本地 HTTP 服务，让 Steam 的更新器从本机「下载」，走官方的完整解压流程——比改 `-overridepackageurl` 指外部归档更稳定。
 
-注：网页只负责生成链接，实际降级仍需下载脚本文件到本地运行。
-
-详细原理和操作步骤都在 `index.html` 页面里。
+详细踩坑记录和操作步骤见仓库内的 markdown 文档。
